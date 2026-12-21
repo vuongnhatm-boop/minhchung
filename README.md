@@ -11,6 +11,7 @@ Hiện tại dự án đang ở giai đoạn **frontend hoàn chỉnh với khun
 ├── README.md
 ├── assets/
 │   ├── images/
+│   │   ├── anh-bia-truong-ptdtnt-thpt-lao-cai.jpg
 │   │   └── logo-ptdtnt-thpt-lao-cai.jpg
 │   ├── css/
 │   │   └── styles.css                # Biến màu, responsive desktop/tablet/mobile, print

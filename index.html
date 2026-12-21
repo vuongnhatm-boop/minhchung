@@ -7,7 +7,7 @@
         content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'self'; form-action 'none'; object-src 'none';">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="description" content="Cổng tra cứu dữ liệu minh chứng tự đánh giá (Thông tư 57) - Trường PTDTNT THPT Lào Cai.">
-  <meta name="theme-color" content="#0b3366">
+  <meta name="theme-color" content="#0a2e5c">
   <title>Dữ liệu Minh chứng Tự đánh giá - Trường PTDTNT THPT Lào Cai</title>
 
   <link rel="icon" type="image/jpeg" href="assets/images/logo-ptdtnt-thpt-lao-cai.jpg">
@@ -19,9 +19,9 @@
 <body>
   <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
 
-  <!-- Thanh điều hướng cố định phía trên -->
-  <header class="site-header">
-    <div class="container header-inner">
+  <div class="app-shell" id="top">
+    <!-- Thanh điều hướng bên trái (chuyển thành thanh đầu trang gọn trên tablet/mobile) -->
+    <aside class="sidebar" aria-label="Điều hướng danh mục hồ sơ">
       <a class="brand" href="#top" id="brand-link" aria-label="Về đầu trang - Trường PTDTNT THPT Lào Cai">
         <span class="brand-logo-wrap">
           <img
@@ -34,35 +34,82 @@
           >
         </span>
         <span class="brand-text">
-          <span class="brand-name" id="school-name">TRƯỜNG PTDTNT THPT LÀO CAI</span>
-          <span class="brand-sub">Hệ thống minh chứng TĐG</span>
+          <span class="brand-name">TRƯỜNG PTDTNT THPT LÀO CAI</span>
+          <span class="brand-sub">Minh chứng Tự đánh giá</span>
         </span>
       </a>
 
-      <nav class="main-nav" aria-label="Lọc theo tiêu chuẩn">
-        <div class="nav-track" id="nav-tabs" role="tablist" aria-label="Danh mục tiêu chuẩn và báo cáo">
-          <!-- Được render bởi ui-renderer.js từ config.js -->
+      <nav class="sidebar-nav" aria-label="Lọc theo tiêu chuẩn">
+        <p class="sidebar-group-label">Danh mục hồ sơ</p>
+        <div class="nav-list" id="nav-tabs" role="tablist" aria-label="Danh mục tiêu chuẩn và báo cáo">
+          <!-- Render động bởi ui-renderer.js từ config.js -->
         </div>
       </nav>
-    </div>
-  </header>
 
-  <div id="top">
-    <!-- Banner tiêu đề -->
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-backdrop" aria-hidden="true"></div>
-      <div class="container hero-inner">
-        <p class="hero-pill">ĐẢM BẢO CHẤT LƯỢNG GIÁO DỤC</p>
-        <h1 class="hero-title" id="hero-title">DỮ LIỆU MINH CHỨNG TỰ ĐÁNH GIÁ (THÔNG TƯ 57)</h1>
-        <p class="hero-subtitle">Tra cứu hồ sơ minh chứng theo Tiêu chuẩn, Tiêu chí và mã minh chứng.</p>
+      <div class="sidebar-progress-card" aria-label="Tiến độ số hóa mã minh chứng">
+        <div class="progress-head">
+          <span>Tiến độ số hóa mã MC</span>
+          <strong id="sidebar-progress-pct">0%</strong>
+        </div>
+        <progress class="progress-native" id="sidebar-progress-bar" max="100" value="0" aria-label="Tiến độ số hóa mã minh chứng">0%</progress>
+        <p class="progress-caption" id="sidebar-progress-caption">0 / 0 mã minh chứng đã có tệp</p>
       </div>
-    </section>
+    </aside>
 
-    <!-- Nội dung chính -->
-    <main class="container main-content" id="main-content" tabindex="-1">
-      <!-- Thẻ tìm kiếm, bộ lọc trạng thái và thống kê động -->
-      <section class="control-card" aria-label="Tìm kiếm và thống kê minh chứng">
-        <div class="control-top-row">
+    <!-- Khu vực nội dung chính bên phải -->
+    <div class="workspace">
+      <main class="main-content" id="main-content" tabindex="-1">
+        <!-- Banner ảnh bìa nhà trường (hiển thị toàn bộ ảnh 4:3, không che chữ lên công trình) -->
+        <section class="hero-banner" aria-labelledby="hero-title">
+          <div class="hero-banner-content">
+            <div class="hero-banner-text">
+              <p class="hero-pill">ĐẢM BẢO CHẤT LƯỢNG GIÁO DỤC • THÔNG TƯ 57</p>
+              <h1 class="hero-title" id="hero-title">Dữ liệu Minh chứng Tự đánh giá</h1>
+              <p class="hero-subtitle">Trường Phổ thông Dân tộc Nội trú THPT Lào Cai — Tra cứu hồ sơ minh chứng theo Tiêu chuẩn, Tiêu chí và mã minh chứng.</p>
+            </div>
+
+            <div class="hero-banner-actions">
+              <span class="data-status-pill" id="data-status-pill">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="data-status-text">Chưa có dữ liệu tải lên</span>
+              </span>
+            </div>
+          </div>
+
+          <figure class="hero-media">
+            <img
+              class="hero-banner-img"
+              src="assets/images/anh-bia-truong-ptdtnt-thpt-lao-cai.jpg"
+              alt="Khuôn viên Trường Phổ thông Dân tộc Nội trú THPT Lào Cai"
+              width="1448"
+              height="1086"
+              decoding="async"
+            >
+          </figure>
+        </section>
+
+        <!-- 4 thẻ thống kê KPI Bento -->
+        <section class="kpi-grid" aria-label="Thống kê theo bộ lọc hiện tại" aria-live="polite" aria-atomic="true">
+          <div class="kpi-card">
+            <span class="kpi-label">Tổng mã minh chứng</span>
+            <span class="kpi-value" id="stat-total-codes">0</span>
+          </div>
+          <div class="kpi-card is-ok">
+            <span class="kpi-label">Mã đã có tệp</span>
+            <span class="kpi-value" id="stat-filled-codes">0</span>
+          </div>
+          <div class="kpi-card is-missing">
+            <span class="kpi-label">Mã chưa có tệp</span>
+            <span class="kpi-value" id="stat-missing-codes">0</span>
+          </div>
+          <div class="kpi-card is-files">
+            <span class="kpi-label">Tổng số tệp</span>
+            <span class="kpi-value" id="stat-total-files">0</span>
+          </div>
+        </section>
+
+        <!-- Thanh công cụ tìm kiếm & lọc trạng thái -->
+        <section class="toolbar-card" aria-label="Tìm kiếm và lọc trạng thái">
           <div class="search-box">
             <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="8"></circle>
@@ -93,34 +140,13 @@
             </button>
           </div>
 
-          <div class="stats-grid" role="region" aria-label="Thống kê theo bộ lọc hiện tại" aria-live="polite" aria-atomic="true">
-            <div class="stat-item">
-              <span class="stat-value" id="stat-total-codes">0</span>
-              <span class="stat-label">Mã minh chứng</span>
+          <div class="toolbar-right">
+            <div class="status-filters" id="status-filters" role="group" aria-label="Lọc theo trạng thái tệp">
+              <button type="button" class="filter-chip is-active" data-status-filter="all" aria-pressed="true">Tất cả</button>
+              <button type="button" class="filter-chip" data-status-filter="filled" aria-pressed="false">Đã có tệp</button>
+              <button type="button" class="filter-chip" data-status-filter="missing" aria-pressed="false">Chưa có tệp</button>
             </div>
-            <div class="stat-item">
-              <span class="stat-value" id="stat-filled-codes">0</span>
-              <span class="stat-label">Mã đã có tệp</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-value" id="stat-total-files">0</span>
-              <span class="stat-label">Tệp minh chứng</span>
-            </div>
-          </div>
-        </div>
 
-        <div class="control-bottom-row">
-          <div class="status-filters" id="status-filters" role="group" aria-label="Lọc theo trạng thái tệp">
-            <button type="button" class="filter-chip is-active" data-status-filter="all" aria-pressed="true">Tất cả</button>
-            <button type="button" class="filter-chip" data-status-filter="filled" aria-pressed="false">Đã có tệp</button>
-            <button type="button" class="filter-chip" data-status-filter="missing" aria-pressed="false">Chưa có tệp</button>
-          </div>
-
-          <div class="toolbar-actions">
-            <span class="data-status-pill" id="data-status-pill">
-              <span class="status-dot" aria-hidden="true"></span>
-              <span id="data-status-text">Sẵn sàng kết nối dữ liệu</span>
-            </span>
             <button type="button" class="action-btn" id="refresh-btn" title="Tải lại dữ liệu">
               <svg class="btn-icon" id="refresh-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="23 4 23 10 17 10"></polyline>
@@ -130,54 +156,50 @@
               <span>Làm mới</span>
             </button>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Danh sách các mục Tiêu chuẩn & Báo cáo -->
-      <section class="sections-container" id="sections-container" aria-live="polite" aria-busy="false">
-        <noscript>
-          <div class="notice-card">
-            <h2>Vui lòng bật JavaScript</h2>
-            <p>Cổng tra cứu minh chứng cần JavaScript để lọc, tìm kiếm và hiển thị dữ liệu tự đánh giá.</p>
+        <!-- Danh sách các mục Báo cáo & Tiêu chuẩn -->
+        <section class="sections-container" id="sections-container" aria-live="polite" aria-busy="false">
+          <noscript>
+            <div class="notice-card">
+              <h2>Vui lòng bật JavaScript</h2>
+              <p>Cổng tra cứu minh chứng cần JavaScript để lọc, tìm kiếm và hiển thị dữ liệu tự đánh giá.</p>
+            </div>
+          </noscript>
+        </section>
+      </main>
+
+      <!-- Chân trang -->
+      <footer class="site-footer">
+        <div class="footer-brand">
+          <img
+            src="assets/images/logo-ptdtnt-thpt-lao-cai.jpg"
+            alt="Logo Trường PTDTNT THPT Lào Cai"
+            width="28"
+            height="28"
+            decoding="async"
+          >
+          <div>
+            <p class="footer-title">Trường Phổ thông Dân tộc Nội trú THPT Lào Cai</p>
+            <p class="footer-meta">Hệ thống lưu trữ &amp; tra cứu minh chứng Tự đánh giá theo Thông tư 57</p>
           </div>
-        </noscript>
-      </section>
-    </main>
+        </div>
+        <p class="footer-meta" id="footer-updated">Trạng thái: Chưa có tệp hoặc báo cáo</p>
+      </footer>
+    </div>
   </div>
 
-  <!-- Chân trang -->
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="footer-brand">
-        <img
-          src="assets/images/logo-ptdtnt-thpt-lao-cai.jpg"
-          alt="Logo Trường PTDTNT THPT Lào Cai"
-          width="28"
-          height="28"
-          decoding="async"
-        >
-        <div>
-          <p class="footer-title">Trường Phổ thông Dân tộc Nội trú THPT Lào Cai</p>
-          <p class="footer-meta">Hệ thống lưu trữ &amp; tra cứu minh chứng Tự đánh giá theo Thông tư 57</p>
-        </div>
-      </div>
-      <div class="footer-right">
-        <span class="footer-meta" id="footer-updated">Trạng thái: Chưa có tệp hoặc báo cáo</span>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Nút về đầu trang -->
+  <!-- Nút quay về đầu trang -->
   <button type="button" class="back-to-top" id="back-to-top" aria-label="Quay về đầu trang" hidden>
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <polyline points="18 15 12 9 6 15"></polyline>
     </svg>
   </button>
 
-  <!-- Thông báo nhanh (toast) -->
+  <!-- Thông báo nhanh -->
   <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- Module JavaScript thuần (tuần tự theo phụ thuộc, không cần bundler) -->
+  <!-- Module JavaScript thuần (không cần bundler) -->
   <script src="assets/js/config.js" defer></script>
   <script src="assets/js/data-schema.js" defer></script>
   <script src="assets/js/data-service.js" defer></script>

@@ -1,5 +1,5 @@
 /**
- * Điều phối trạng thái ứng dụng, bộ lọc, tìm kiếm và tương tác người dùng.
+ * Điều phối trạng thái ứng dụng Sidebar & Bento Dashboard.
  * Trường PTDTNT THPT Lào Cai
  */
 (function (global) {
@@ -19,6 +19,7 @@
     searchQuery: "",
     dataset: null,
     isLoading: false,
+    expandedKeys: new Set(),
   };
 
   const els = {};
@@ -33,7 +34,11 @@
     els.sectionsContainer = document.getElementById("sections-container");
     els.statTotalCodes = document.getElementById("stat-total-codes");
     els.statFilledCodes = document.getElementById("stat-filled-codes");
+    els.statMissingCodes = document.getElementById("stat-missing-codes");
     els.statTotalFiles = document.getElementById("stat-total-files");
+    els.progressPct = document.getElementById("sidebar-progress-pct");
+    els.progressBar = document.getElementById("sidebar-progress-bar");
+    els.progressCaption = document.getElementById("sidebar-progress-caption");
     els.dataStatusPill = document.getElementById("data-status-pill");
     els.dataStatusText = document.getElementById("data-status-text");
     els.refreshBtn = document.getElementById("refresh-btn");
@@ -64,6 +69,41 @@
     }
   }
 
+  function computeSidebarCounts() {
+    const counts = { all: 0 };
+    if (!state.dataset) {
+      for (const id of config.sectionOrder) counts[id] = 0;
+      return counts;
+    }
+
+    for (const id of config.sectionOrder) {
+      const sec = state.dataset.sections[id];
+      if (!sec) {
+        counts[id] = 0;
+        continue;
+      }
+      const fileCount =
+        id === "BC"
+          ? sec.files.length
+          : sec.items.reduce((sum, item) => sum + item.files.length, 0);
+      counts[id] = fileCount;
+      counts.all += fileCount;
+    }
+    return counts;
+  }
+
+  function updateGlobalProgress() {
+    if (!state.dataset) return;
+    const allSections = config.sectionOrder.map((id) => state.dataset.sections[id]).filter(Boolean);
+    const stats = schema.computeStats(allSections);
+    const pct = stats.totalCodes > 0 ? Math.round((stats.filledCodes / stats.totalCodes) * 100) : 0;
+
+    els.progressPct.textContent = `${pct}%`;
+    els.progressBar.value = pct;
+    els.progressBar.textContent = `${pct}%`;
+    els.progressCaption.textContent = `${stats.filledCodes} / ${stats.totalCodes} mã minh chứng đã có tệp`;
+  }
+
   function getFilteredSections() {
     if (!state.dataset) return [];
     const normalizedQuery = schema.normalizeSearchText(state.searchQuery);
@@ -85,7 +125,6 @@
         if (state.statusFilter === "missing") {
           files = [];
         }
-
         if (isFilteredView && files.length === 0) {
           continue;
         }
@@ -119,8 +158,10 @@
 
   function updateStats(sections) {
     const stats = schema.computeStats(sections);
+    const missingCodes = Math.max(0, stats.totalCodes - stats.filledCodes);
     els.statTotalCodes.textContent = String(stats.totalCodes);
     els.statFilledCodes.textContent = String(stats.filledCodes);
+    els.statMissingCodes.textContent = String(missingCodes);
     els.statTotalFiles.textContent = String(stats.totalFiles);
   }
 
@@ -132,11 +173,21 @@
     }
   }
 
+  function toggleAccordionKey(key) {
+    if (state.expandedKeys.has(key)) {
+      state.expandedKeys.delete(key);
+    } else {
+      state.expandedKeys.add(key);
+    }
+    renderCurrentView();
+  }
+
   function renderCurrentView() {
     if (!state.dataset) return;
 
     const filtered = getFilteredSections();
     updateStats(filtered);
+    ui.updateNavTabState(els.navTabs, state.activeTab, computeSidebarCounts());
 
     const hasActiveFilter =
       state.searchQuery.trim().length > 0 ||
@@ -148,14 +199,19 @@
       return;
     }
 
-    ui.renderSections(els.sectionsContainer, filtered, config.sections);
+    ui.renderSections(
+      els.sectionsContainer,
+      filtered,
+      config.sections,
+      state.expandedKeys,
+      toggleAccordionKey
+    );
   }
 
   function setActiveTab(tabId) {
     if (!VALID_TABS.has(tabId)) return;
     state.activeTab = tabId;
     writeTabToHash(tabId);
-    ui.updateNavTabState(els.navTabs, tabId);
     renderCurrentView();
   }
 
@@ -178,7 +234,6 @@
     els.searchInput.value = "";
     writeTabToHash("all");
     updateSearchUi();
-    ui.updateNavTabState(els.navTabs, "all");
     setStatusFilter("all");
   }
 
@@ -211,6 +266,7 @@
           : "Dữ liệu đã đồng bộ";
       }
 
+      updateGlobalProgress();
       renderCurrentView();
 
       if (forceRefresh) {
@@ -307,7 +363,7 @@
   function init() {
     cacheElements();
     state.activeTab = readInitialTabFromHash();
-    ui.renderNavTabs(els.navTabs, config.tabs, state.activeTab, setActiveTab);
+    ui.renderNavTabs(els.navTabs, config.tabs, state.activeTab, computeSidebarCounts(), setActiveTab);
     updateSearchUi();
     bindEvents();
     loadAndRender(false);

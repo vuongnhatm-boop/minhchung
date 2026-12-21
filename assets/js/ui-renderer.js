@@ -1,5 +1,5 @@
 /**
- * Lớp render giao diện an toàn.
+ * Lớp render giao diện an toàn cho bố cục Sidebar & Bento Dashboard.
  * Tuyệt đối không sử dụng innerHTML để tránh mọi rủi ro XSS khi nối dữ liệu ngoài.
  */
 (function (global) {
@@ -45,14 +45,7 @@
 
   function createFolderIcon(size = 18) {
     return createSvgIcon(
-      [
-        {
-          tag: "path",
-          attrs: {
-            d: "M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z",
-          },
-        },
-      ],
+      [{ tag: "path", attrs: { d: "M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" } }],
       size
     );
   }
@@ -78,13 +71,12 @@
     );
   }
 
-  function renderNavTabs(container, tabs, activeTabId, onSelect) {
+  function renderNavTabs(container, tabs, activeTabId, countsMap, onSelect) {
     const fragment = document.createDocumentFragment();
     for (const tab of tabs) {
       const isActive = tab.id === activeTabId;
       const btn = createEl("button", {
         className: isActive ? "nav-btn is-active" : "nav-btn",
-        text: tab.label,
         attrs: {
           type: "button",
           role: "tab",
@@ -92,18 +84,26 @@
           "data-tab-id": tab.id,
         },
       });
+      btn.appendChild(createEl("span", { text: tab.label }));
+      const count = countsMap && typeof countsMap[tab.id] === "number" ? countsMap[tab.id] : 0;
+      btn.appendChild(createEl("span", { className: "nav-badge", text: String(count), attrs: { "data-badge-for": tab.id } }));
       btn.addEventListener("click", () => onSelect(tab.id));
       fragment.appendChild(btn);
     }
     container.replaceChildren(fragment);
   }
 
-  function updateNavTabState(container, activeTabId) {
+  function updateNavTabState(container, activeTabId, countsMap) {
     const buttons = container.querySelectorAll(".nav-btn");
     for (const btn of buttons) {
-      const isActive = btn.getAttribute("data-tab-id") === activeTabId;
+      const id = btn.getAttribute("data-tab-id");
+      const isActive = id === activeTabId;
       btn.classList.toggle("is-active", isActive);
       btn.setAttribute("aria-selected", isActive ? "true" : "false");
+      if (countsMap && typeof countsMap[id] === "number") {
+        const badge = btn.querySelector(".nav-badge");
+        if (badge) badge.textContent = String(countsMap[id]);
+      }
     }
   }
 
@@ -144,11 +144,10 @@
     return row;
   }
 
-  function createFolderButton(folderUrl, label, compact = false) {
-    const className = compact ? "evidence-folder-link" : "folder-link-btn";
+  function createFolderButton(folderUrl, label) {
     if (folderUrl) {
       return createEl("a", {
-        className,
+        className: "folder-link-btn",
         text: `${label} ↗`,
         attrs: {
           href: folderUrl,
@@ -158,8 +157,8 @@
       });
     }
     return createEl("span", {
-      className: compact ? `${className} is-disabled` : `${className} is-disabled`,
-      text: compact ? "Chưa gắn thư mục" : "Chưa liên kết thư mục Drive",
+      className: "folder-link-btn is-disabled",
+      text: "Chưa liên kết thư mục Drive",
       attrs: {
         role: "status",
         title: "Liên kết Google Drive sẽ hoạt động sau khi kết nối backend.",
@@ -167,69 +166,85 @@
     });
   }
 
-  function createEvidenceGroupElement(item) {
-    const group = createEl("article", { className: "evidence-group" });
-    const header = createEl("div", { className: "evidence-header" });
-
-    const breadcrumb = createEl("div", { className: "evidence-breadcrumb" });
-    breadcrumb.appendChild(createFolderIcon(16));
-    const parts = [];
-    if (item.criterion) parts.push(item.criterion);
-    const codeAndTitle = [item.code, item.title].filter(Boolean).join(" ");
-    if (codeAndTitle) parts.push(codeAndTitle);
-    breadcrumb.appendChild(
-      createEl("span", {
-        className: "evidence-breadcrumb-text",
-        text: parts.join(" › "),
-        attrs: { title: parts.join(" › ") },
-      })
-    );
-
+  function createStatusTag(item) {
+    if (item.files.length > 0) {
+      return createEl("span", { className: "status-tag is-ok", text: `Đã có ${item.files.length} tệp` });
+    }
     if (item.storageType === "paper") {
-      breadcrumb.appendChild(createEl("span", { className: "evidence-paper-tag", text: "Hồ sơ giấy" }));
+      return createEl("span", { className: "status-tag is-paper", text: "Hồ sơ giấy" });
     }
-
-    header.appendChild(breadcrumb);
-    if (item.folderUrl) {
-      header.appendChild(createFolderButton(item.folderUrl, "Mở thư mục", true));
-    }
-
-    group.appendChild(header);
-
-    if (item.files.length === 0) {
-      group.appendChild(
-        createEl("div", {
-          className: "evidence-empty-note",
-          text:
-            item.storageType === "paper"
-              ? "Hồ sơ lưu bản giấy tại trường — chưa tải bản số hóa."
-              : "Chưa tải tệp lên cho mã này.",
-        })
-      );
-    } else {
-      const list = createEl("div", { className: "file-list" });
-      for (const file of item.files) {
-        list.appendChild(createFileRow(file));
-      }
-      group.appendChild(list);
-    }
-
-    return group;
+    return createEl("span", { className: "status-tag is-missing", text: "Chưa có tệp" });
   }
 
-  function createEmptySectionState(sectionMeta, filterNote) {
+  function createAccordionItem(item, sectionId, expandedKeys, onToggle) {
+    const key = item.code || `${sectionId}-${item.title}`;
+    const isOpen = expandedKeys.has(key);
+
+    const wrapper = createEl("article", {
+      className: isOpen ? "accordion-item is-open" : "accordion-item",
+    });
+
+    const trigger = createEl("button", {
+      className: "accordion-trigger",
+      attrs: {
+        type: "button",
+        "aria-expanded": isOpen ? "true" : "false",
+      },
+    });
+
+    const left = createEl("div", { className: "accordion-left" });
+    left.appendChild(createEl("span", { className: "accordion-chevron", text: "▸", attrs: { "aria-hidden": "true" } }));
+    left.appendChild(createEl("span", { className: "code-chip", text: item.code || sectionId }));
+
+    const textCol = createEl("div", { className: "accordion-text" });
+    textCol.appendChild(createEl("div", { className: "accordion-title", text: item.title || item.code }));
+    if (item.criterion) {
+      textCol.appendChild(createEl("div", { className: "accordion-criterion", text: item.criterion }));
+    }
+    left.appendChild(textCol);
+
+    trigger.append(left, createStatusTag(item));
+    trigger.addEventListener("click", () => onToggle(key));
+    wrapper.appendChild(trigger);
+
+    if (isOpen) {
+      const panel = createEl("div", { className: "accordion-panel" });
+      if (item.files.length === 0) {
+        panel.appendChild(
+          createEl("div", {
+            className: "evidence-empty-note",
+            text:
+              item.storageType === "paper"
+                ? "Hồ sơ lưu bản giấy tại trường — chưa tải bản số hóa."
+                : "Chưa tải tệp lên cho mã này.",
+          })
+        );
+      } else {
+        const list = createEl("div", { className: "file-list" });
+        for (const file of item.files) {
+          list.appendChild(createFileRow(file));
+        }
+        panel.appendChild(list);
+      }
+      if (item.folderUrl) {
+        const folderRow = createEl("div", { className: "accordion-folder-row" });
+        folderRow.appendChild(createFolderButton(item.folderUrl, "Mở thư mục mã minh chứng"));
+        panel.appendChild(folderRow);
+      }
+      wrapper.appendChild(panel);
+    }
+
+    return wrapper;
+  }
+
+  function createEmptySectionState(sectionMeta) {
     const box = createEl("div", { className: "empty-state" });
     const icon = createEl("div", { className: "empty-icon" });
     icon.appendChild(createFolderIcon(20));
 
     const body = createEl("div", { className: "empty-body" });
     body.appendChild(createEl("h3", { className: "empty-title", text: sectionMeta.emptyTitle }));
-    body.appendChild(
-      createEl("p", {
-        className: "empty-desc",
-        text: filterNote || sectionMeta.emptyDescription,
-      })
-    );
+    body.appendChild(createEl("p", { className: "empty-desc", text: sectionMeta.emptyDescription }));
 
     box.append(icon, body);
     return box;
@@ -244,12 +259,11 @@
     return `${codeCount} mã minh chứng • ${fileCount} tệp minh chứng`;
   }
 
-  function createSectionElement(section, meta, index) {
-    const block = createEl("section", {
-      className: "section-block",
+  function createSectionCard(section, meta, expandedKeys, onToggle) {
+    const card = createEl("section", {
+      className: "section-card",
       attrs: { "aria-labelledby": `heading-${section.id}` },
     });
-    block.style.animationDelay = `${Math.min(index * 45, 200)}ms`;
 
     const header = createEl("div", { className: "section-header" });
     const headingGroup = createEl("div", { className: "section-heading-group" });
@@ -266,39 +280,38 @@
     titles.appendChild(createEl("p", { className: "section-meta", text: buildSectionMetaLabel(section) }));
     headingGroup.appendChild(titles);
 
-    header.appendChild(headingGroup);
-    header.appendChild(createFolderButton(section.folderUrl, "Mở thư mục", false));
-
-    const panel = createEl("div", { className: "section-panel" });
+    header.append(headingGroup, createFolderButton(section.folderUrl, "Mở thư mục"));
+    card.appendChild(header);
 
     if (section.id === "BC") {
       if (section.files.length === 0) {
-        panel.appendChild(createEmptySectionState(meta));
+        card.appendChild(createEmptySectionState(meta));
       } else {
         const list = createEl("div", { className: "file-list" });
         for (const file of section.files) {
           list.appendChild(createFileRow(file));
         }
-        panel.appendChild(list);
+        card.appendChild(list);
       }
     } else if (section.items.length === 0) {
-      panel.appendChild(createEmptySectionState(meta));
+      card.appendChild(createEmptySectionState(meta));
     } else {
+      const accordionList = createEl("div", { className: "accordion-list" });
       for (const item of section.items) {
-        panel.appendChild(createEvidenceGroupElement(item));
+        accordionList.appendChild(createAccordionItem(item, section.id, expandedKeys, onToggle));
       }
+      card.appendChild(accordionList);
     }
 
-    block.append(header, panel);
-    return block;
+    return card;
   }
 
-  function renderSections(container, sections, sectionMetaMap) {
+  function renderSections(container, sections, sectionMetaMap, expandedKeys, onToggle) {
     const fragment = document.createDocumentFragment();
-    sections.forEach((section, index) => {
+    sections.forEach((section) => {
       const meta = sectionMetaMap[section.id];
       if (!meta) return;
-      fragment.appendChild(createSectionElement(section, meta, index));
+      fragment.appendChild(createSectionCard(section, meta, expandedKeys, onToggle));
     });
     container.replaceChildren(fragment);
   }
@@ -308,13 +321,15 @@
     const icon = createEl("div", { className: "notice-icon" });
     icon.appendChild(createSearchEmptyIcon(24));
 
-    const heading = createEl("h2", { text: "Không tìm thấy minh chứng phù hợp" });
     const descText = query
       ? `Không có mã minh chứng hoặc tệp nào khớp với từ khóa "${query}" trong bộ lọc hiện tại.`
       : "Hiện chưa có dữ liệu khớp với bộ lọc trạng thái đã chọn.";
-    const desc = createEl("p", { text: descText });
 
-    card.append(icon, heading, desc);
+    card.append(
+      icon,
+      createEl("h2", { text: "Không tìm thấy minh chứng phù hợp" }),
+      createEl("p", { text: descText })
+    );
 
     if (hasActiveFilter) {
       const btn = createEl("button", {
@@ -333,9 +348,11 @@
     const fragment = document.createDocumentFragment();
     for (let i = 0; i < 3; i += 1) {
       const card = createEl("div", { className: "skeleton-card", attrs: { "aria-hidden": "true" } });
-      card.appendChild(createEl("div", { className: "skeleton-line is-title" }));
-      card.appendChild(createEl("div", { className: "skeleton-line is-full" }));
-      card.appendChild(createEl("div", { className: "skeleton-line is-mid" }));
+      card.append(
+        createEl("div", { className: "skeleton-line is-title" }),
+        createEl("div", { className: "skeleton-line is-full" }),
+        createEl("div", { className: "skeleton-line is-mid" })
+      );
       fragment.appendChild(card);
     }
     container.replaceChildren(fragment);
@@ -346,9 +363,11 @@
     const icon = createEl("div", { className: "notice-icon" });
     icon.appendChild(createAlertIcon(24));
 
-    card.appendChild(icon);
-    card.appendChild(createEl("h2", { text: "Không thể tải dữ liệu minh chứng" }));
-    card.appendChild(createEl("p", { text: message || "Đã xảy ra lỗi không xác định. Vui lòng thử lại." }));
+    card.append(
+      icon,
+      createEl("h2", { text: "Không thể tải dữ liệu minh chứng" }),
+      createEl("p", { text: message || "Đã xảy ra lỗi không xác định. Vui lòng thử lại." })
+    );
 
     const retryBtn = createEl("button", {
       className: "action-btn",
