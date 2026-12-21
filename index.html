@@ -59,8 +59,27 @@
     <!-- Khu vực nội dung chính bên phải -->
     <div class="workspace">
       <main class="main-content" id="main-content" tabindex="-1">
-        <!-- Banner ảnh bìa nhà trường (hiển thị toàn bộ ảnh 4:3, không che chữ lên công trình) -->
+        <!-- Banner ảnh bìa nghệ thuật (full chiều ngang, ảnh trường trọn vẹn hòa mờ sang nền xanh) -->
         <section class="hero-banner" aria-labelledby="hero-title">
+          <!-- Lớp nền mờ nghệ thuật trải kín toàn bộ banner -->
+          <img
+            class="hero-bg-blur"
+            src="assets/images/anh-bia-truong-ptdtnt-thpt-lao-cai.jpg"
+            alt=""
+            aria-hidden="true"
+            decoding="async"
+          >
+          <!-- Ảnh công trình đầy đủ 4:3 không bị cắt, hòa mờ viền trái mượt mà -->
+          <img
+            class="hero-banner-img"
+            src="assets/images/anh-bia-truong-ptdtnt-thpt-lao-cai.jpg"
+            alt="Khuôn viên Trường Phổ thông Dân tộc Nội trú THPT Lào Cai"
+            width="1448"
+            height="1086"
+            decoding="async"
+          >
+          <div class="hero-banner-scrim" aria-hidden="true"></div>
+
           <div class="hero-banner-content">
             <div class="hero-banner-text">
               <p class="hero-pill">ĐẢM BẢO CHẤT LƯỢNG GIÁO DỤC • THÔNG TƯ 57</p>
@@ -75,17 +94,6 @@
               </span>
             </div>
           </div>
-
-          <figure class="hero-media">
-            <img
-              class="hero-banner-img"
-              src="assets/images/anh-bia-truong-ptdtnt-thpt-lao-cai.jpg"
-              alt="Khuôn viên Trường Phổ thông Dân tộc Nội trú THPT Lào Cai"
-              width="1448"
-              height="1086"
-              decoding="async"
-            >
-          </figure>
         </section>
 
         <!-- 4 thẻ thống kê KPI Bento -->

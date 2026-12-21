@@ -373,83 +373,140 @@ a {
   gap: 18px;
 }
 
-/* Banner ảnh bìa trường (hiển thị trọn vẹn ảnh 4:3, chữ rõ nét bên trái) */
+/* Banner ảnh bìa nghệ thuật full chiều ngang: nền mờ lan tỏa + ảnh 4:3 đầy đủ không cắt */
 .hero-banner {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  align-items: stretch;
+  position: relative;
   border-radius: var(--radius-xl);
   overflow: hidden;
+  min-height: 360px;
+  display: flex;
+  align-items: flex-end;
   box-shadow: var(--shadow-float);
-  background: linear-gradient(135deg, var(--color-navy-deep) 0%, var(--color-navy) 52%, var(--color-blue) 100%);
+  background: linear-gradient(125deg, var(--color-navy-deep) 0%, var(--color-navy) 55%, var(--color-blue) 100%);
+}
+
+/* Lớp ảnh phóng mờ nhẹ làm nền nghệ thuật xuyên suốt chiều ngang */
+.hero-bg-blur {
+  position: absolute;
+  inset: -18px;
+  width: calc(100% + 36px);
+  height: calc(100% + 36px);
+  object-fit: cover;
+  object-position: center 45%;
+  filter: blur(18px) saturate(1.12) brightness(0.76);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+/* Ảnh công trình trọn vẹn 100% (không bị cắt mái/băng rôn/sân trường), hòa mờ mượt sang trái */
+.hero-banner-img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: right center;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.25) 12%,
+    rgba(0, 0, 0, 0.85) 30%,
+    #000000 46%,
+    #000000 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.25) 12%,
+    rgba(0, 0, 0, 0.85) 30%,
+    #000000 46%,
+    #000000 100%
+  );
+  pointer-events: none;
+}
+
+/* Màn sương chuyển sắc xanh giáo dục tạo độ sâu & độ tương phản sắc nét cho chữ */
+.hero-banner-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      95deg,
+      rgba(7, 32, 66, 0.9) 0%,
+      rgba(10, 46, 92, 0.72) 38%,
+      rgba(10, 46, 92, 0.34) 60%,
+      rgba(10, 46, 92, 0.08) 84%,
+      rgba(10, 46, 92, 0.04) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(7, 32, 66, 0.08) 0%,
+      rgba(7, 32, 66, 0) 55%,
+      rgba(7, 32, 66, 0.42) 100%
+    );
+  pointer-events: none;
 }
 
 .hero-banner-content {
-  padding: 28px 28px;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 36px 32px;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   justify-content: center;
   gap: 18px;
 }
 
 .hero-banner-text {
-  max-width: 480px;
+  max-width: 540px;
 }
 
 .hero-pill {
   display: inline-flex;
   align-items: center;
-  margin: 0 0 12px;
-  padding: 5px 12px;
+  margin: 0 0 14px;
+  padding: 5px 13px;
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.14);
   border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: #f0f6ff;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.055em;
   text-transform: uppercase;
 }
 
 .hero-title {
   margin: 0 0 10px;
-  font-size: clamp(23px, 2.5vw, 31px);
+  font-size: clamp(24px, 2.7vw, 33px);
   font-weight: 800;
-  line-height: 1.22;
+  line-height: 1.2;
   letter-spacing: -0.015em;
   color: #ffffff;
   text-wrap: balance;
+  text-shadow: 0 2px 14px rgba(7, 32, 66, 0.55);
 }
 
 .hero-subtitle {
   margin: 0;
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 400;
   line-height: 1.6;
-  color: rgba(255, 255, 255, 0.88);
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 8px rgba(7, 32, 66, 0.55);
 }
 
 .hero-banner-actions {
   display: flex;
   align-items: center;
   flex-shrink: 0;
-}
-
-.hero-media {
-  margin: 0;
-  position: relative;
-  background-color: var(--color-navy-deep);
-  aspect-ratio: 4 / 3;
-  width: 100%;
-  overflow: hidden;
-}
-
-.hero-banner-img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-  object-position: center center;
 }
 
 .data-status-pill {
@@ -1307,18 +1364,36 @@ a {
   }
 
   .hero-banner {
-    grid-template-columns: 1fr;
+    min-height: 360px;
     border-radius: var(--radius-lg);
   }
 
-  .hero-media {
-    order: -1;
-    aspect-ratio: 4 / 3;
+  .hero-banner-img {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    object-position: center top;
+    mask-image: linear-gradient(180deg, #000000 0%, #000000 62%, rgba(0, 0, 0, 0.25) 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, #000000 0%, #000000 62%, rgba(0, 0, 0, 0.25) 88%, transparent 100%);
+  }
+
+  .hero-banner-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(10, 46, 92, 0.04) 0%,
+      rgba(10, 46, 92, 0.16) 46%,
+      rgba(7, 32, 66, 0.88) 70%,
+      rgba(7, 32, 66, 0.97) 100%
+    );
   }
 
   .hero-banner-content {
-    padding: 18px 16px 20px;
-    gap: 12px;
+    padding: 210px 16px 18px;
+    gap: 10px;
   }
 
   .hero-pill {
@@ -1334,7 +1409,7 @@ a {
   }
 
   .hero-subtitle {
-    font-size: 13px;
+    font-size: 12.5px;
   }
 
   .kpi-grid {
