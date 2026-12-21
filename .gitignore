@@ -1,0 +1,22 @@
+# Hệ điều hành & trình soạn thảo
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Tệp tạm & log
+*.log
+tmp/
+temp/
+.env
+.env.*
+!.env.example
+
+# Node (nếu mở rộng sau này)
+node_modules/
+dist/
+build/
+coverage/
