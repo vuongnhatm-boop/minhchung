@@ -41,9 +41,9 @@
   }
 
   /**
-   * Đọc dữ liệu từ JSON endpoint với timeout rõ ràng.
+   * Đọc dữ liệu từ Google Apps Script / JSON endpoint (không dùng custom header để tránh lỗi CORS preflight).
    */
-  async function fetchFromJsonEndpoint(url) {
+  async function fetchFromJsonEndpoint(url, forceRefresh = false) {
     const schema = getSchema();
     const safeUrl = schema.sanitizeHttpsUrl(url);
     if (!safeUrl) {
@@ -51,18 +51,29 @@
     }
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 15000);
+    const timeoutId = setTimeout(() => controller.abort(), 20000);
     try {
       const response = await fetch(safeUrl, {
         method: "GET",
-        headers: { Accept: "application/json" },
-        signal: controller.signal,
+        redirect: "follow",
         credentials: "omit",
+        cache: forceRefresh ? "no-store" : "default",
+        signal: controller.signal,
       });
       if (!response.ok) {
         throw new Error(`Không thể tải dữ liệu (mã HTTP ${response.status}).`);
       }
-      return await response.json();
+      const payload = await response.json();
+      // Google Apps Script ContentService luôn trả HTTP 200, nên kiểm tra thêm cờ error
+      if (payload && payload.error === true) {
+        throw new Error(payload.message || "Lỗi phía máy chủ Google Apps Script.");
+      }
+      return payload;
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        throw new Error("Quá thời gian chờ phản hồi từ Google Drive. Vui lòng thử lại.");
+      }
+      throw err;
     } finally {
       clearTimeout(timeoutId);
     }
@@ -104,7 +115,7 @@
     let rawData = EMPTY_RAW_DATASET;
 
     if (config.dataMode === "json_url") {
-      rawData = await fetchFromJsonEndpoint(config.jsonEndpoint);
+      rawData = await fetchFromJsonEndpoint(config.jsonEndpoint, forceRefresh);
     } else if (config.dataMode === "apps_script") {
       rawData = await fetchFromAppsScript();
     }

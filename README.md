@@ -61,9 +61,9 @@ node tests/verify-schema.mjs
 
 Trong `assets/js/config.js`:
 
-- **Chế độ JSON / REST API:** đổi `dataMode: "json_url"` và điền `jsonEndpoint: "https://..."`.
+- **Chế độ JSON / Google Apps Script Web App:** xem hướng dẫn chi tiết từng bước trong [backend/google-apps-script/HUONG_DAN_TRIEN_KHAI.md](backend/google-apps-script/HUONG_DAN_TRIEN_KHAI.md), sau đó đổi `dataMode: "json_url"` và điền `jsonEndpoint: "https://script.google.com/macros/s/.../exec"`.
 - **Chế độ Google Apps Script (`HtmlService`):** đổi `dataMode: "apps_script"` và cung cấp hàm server `getEvidenceData()` trả về JSON cùng cấu trúc bên dưới.
-- Khuyến nghị thêm domain tin cậy vào `allowedLinkHosts` (ví dụ `["drive.google.com", "docs.google.com"]`).
+- `allowedLinkHosts` đã mặc định giới hạn an toàn `["drive.google.com", "docs.google.com"]`.
 
 ```json
 {

@@ -13,9 +13,8 @@
     jsonEndpoint: "",  // Ví dụ: "https://example.edu.vn/api/evidence.json"
     searchDebounceMs: 140,
     maxSearchLength: 160,
-    // Để trống [] để chấp nhận mọi URL https:// hợp lệ, hoặc liệt kê domain tin cậy:
-    // ví dụ ["drive.google.com", "docs.google.com"]
-    allowedLinkHosts: Object.freeze([]),
+    // Chỉ chấp nhận liên kết https:// từ tên miền Google Drive / Docs tin cậy
+    allowedLinkHosts: Object.freeze(["drive.google.com", "docs.google.com"]),
     tabs: Object.freeze([
       Object.freeze({ id: "all", label: "Tất cả" }),
       Object.freeze({ id: "TC1", label: "Tiêu chuẩn 1" }),
