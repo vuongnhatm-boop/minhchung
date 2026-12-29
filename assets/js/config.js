@@ -9,8 +9,8 @@
     schoolName: "TRƯỜNG PTDTNT THPT LÀO CAI",
     schoolFullName: "Trường Phổ thông Dân tộc Nội trú THPT Lào Cai",
     standardDocument: "Thông tư 57",
-    dataMode: "empty", // "empty" | "json_url" | "apps_script"
-    jsonEndpoint: "",  // Ví dụ: "https://example.edu.vn/api/evidence.json"
+    dataMode: "json_url", // "empty" | "json_url" | "apps_script"
+    jsonEndpoint: "https://script.google.com/macros/s/AKfycbz25f0RfEmyFyEbluTJno67-6tA5aVVW1m8f7CEZiOSb_-OCcuZugaxiODkqrSFFBpv/exec",
     searchDebounceMs: 140,
     maxSearchLength: 160,
     // Chỉ chấp nhận liên kết https:// từ tên miền Google Drive / Docs tin cậy

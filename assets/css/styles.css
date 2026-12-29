@@ -373,32 +373,37 @@ a {
   gap: 18px;
 }
 
-/* Banner ảnh bìa nghệ thuật full chiều ngang: nền mờ lan tỏa + ảnh 4:3 đầy đủ không cắt */
+/* Banner ảnh bìa nghệ thuật full chiều ngang: nền sapphire trong, ảnh 4:3 trọn vẹn hòa mượt, không đè chữ */
 .hero-banner {
   position: relative;
-  border-radius: var(--radius-xl);
+  border-radius: 20px;
   overflow: hidden;
-  min-height: 360px;
+  min-height: 368px;
   display: flex;
-  align-items: flex-end;
-  box-shadow: var(--shadow-float);
-  background: linear-gradient(125deg, var(--color-navy-deep) 0%, var(--color-navy) 55%, var(--color-blue) 100%);
+  align-items: center;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 18px 40px -14px rgba(7, 34, 74, 0.28),
+    0 6px 14px -4px rgba(15, 23, 42, 0.08);
+  background:
+    radial-gradient(circle at 12% 16%, rgba(56, 130, 224, 0.34), transparent 52%),
+    linear-gradient(125deg, #07224a 0%, #0a346e 50%, #104f9a 100%);
 }
 
-/* Lớp ảnh phóng mờ nhẹ làm nền nghệ thuật xuyên suốt chiều ngang */
+/* Lớp ảnh phóng mờ nhẹ tạo sắc xanh đồng điệu mà không xỉn màu */
 .hero-bg-blur {
   position: absolute;
-  inset: -18px;
-  width: calc(100% + 36px);
-  height: calc(100% + 36px);
+  inset: -24px;
+  width: calc(100% + 48px);
+  height: calc(100% + 48px);
   object-fit: cover;
-  object-position: center 45%;
-  filter: blur(18px) saturate(1.12) brightness(0.76);
-  opacity: 0.72;
+  object-position: center 44%;
+  filter: blur(26px) saturate(1.25) brightness(0.74);
+  opacity: 0.4;
   pointer-events: none;
 }
 
-/* Ảnh công trình trọn vẹn 100% (không bị cắt mái/băng rôn/sân trường), hòa mờ mượt sang trái */
+/* Ảnh công trình đầy đủ 100% (4:3), viền trái hòa tan theo đường cong mượt 9 điểm */
 .hero-banner-img {
   position: absolute;
   top: 0;
@@ -409,43 +414,54 @@ a {
   max-width: 100%;
   object-fit: contain;
   object-position: right center;
+  filter: saturate(1.07) contrast(1.03);
   mask-image: linear-gradient(
     to right,
     transparent 0%,
-    rgba(0, 0, 0, 0.25) 12%,
-    rgba(0, 0, 0, 0.85) 30%,
-    #000000 46%,
+    rgba(0, 0, 0, 0.05) 8%,
+    rgba(0, 0, 0, 0.16) 15%,
+    rgba(0, 0, 0, 0.34) 22%,
+    rgba(0, 0, 0, 0.56) 29%,
+    rgba(0, 0, 0, 0.78) 36%,
+    rgba(0, 0, 0, 0.92) 43%,
+    #000000 50%,
     #000000 100%
   );
   -webkit-mask-image: linear-gradient(
     to right,
     transparent 0%,
-    rgba(0, 0, 0, 0.25) 12%,
-    rgba(0, 0, 0, 0.85) 30%,
-    #000000 46%,
+    rgba(0, 0, 0, 0.05) 8%,
+    rgba(0, 0, 0, 0.16) 15%,
+    rgba(0, 0, 0, 0.34) 22%,
+    rgba(0, 0, 0, 0.56) 29%,
+    rgba(0, 0, 0, 0.78) 36%,
+    rgba(0, 0, 0, 0.92) 43%,
+    #000000 50%,
     #000000 100%
   );
   pointer-events: none;
 }
 
-/* Màn sương chuyển sắc xanh giáo dục tạo độ sâu & độ tương phản sắc nét cho chữ */
+/* Màn chuyển sắc sapphire trong trẻo: giữ chữ trái sắc nét, giữ trời xanh & cờ đỏ bên phải tươi tắn */
 .hero-banner-scrim {
   position: absolute;
   inset: 0;
   background:
     linear-gradient(
-      95deg,
-      rgba(7, 32, 66, 0.9) 0%,
-      rgba(10, 46, 92, 0.72) 38%,
-      rgba(10, 46, 92, 0.34) 60%,
-      rgba(10, 46, 92, 0.08) 84%,
-      rgba(10, 46, 92, 0.04) 100%
+      90deg,
+      rgba(7, 34, 74, 0.94) 0%,
+      rgba(8, 39, 84, 0.86) 28%,
+      rgba(10, 48, 100, 0.56) 44%,
+      rgba(12, 56, 114, 0.22) 58%,
+      rgba(12, 56, 114, 0.04) 74%,
+      transparent 100%
     ),
     linear-gradient(
       180deg,
-      rgba(7, 32, 66, 0.08) 0%,
-      rgba(7, 32, 66, 0) 55%,
-      rgba(7, 32, 66, 0.42) 100%
+      rgba(7, 34, 74, 0.14) 0%,
+      transparent 35%,
+      transparent 70%,
+      rgba(7, 34, 74, 0.34) 100%
     );
   pointer-events: none;
 }
@@ -454,53 +470,69 @@ a {
   position: relative;
   z-index: 1;
   width: 100%;
-  padding: 36px 32px;
+  padding: 40px 42px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 18px;
+  gap: 22px;
 }
 
 .hero-banner-text {
-  max-width: 540px;
+  max-width: 445px;
 }
 
 .hero-pill {
   display: inline-flex;
   align-items: center;
-  margin: 0 0 14px;
-  padding: 5px 13px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: #f0f6ff;
+  gap: 9px;
+  margin: 0 0 16px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: #dbeafe;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.055em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
+  text-shadow: 0 1px 6px rgba(7, 34, 74, 0.45);
+}
+
+.hero-pill-bar {
+  width: 18px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #facc15, #f59e0b);
+  flex-shrink: 0;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.45);
 }
 
 .hero-title {
-  margin: 0 0 10px;
-  font-size: clamp(24px, 2.7vw, 33px);
+  margin: 0 0 12px;
+  font-size: clamp(27px, 2.9vw, 37px);
   font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
   color: #ffffff;
-  text-wrap: balance;
-  text-shadow: 0 2px 14px rgba(7, 32, 66, 0.55);
+  text-shadow: 0 2px 18px rgba(7, 34, 74, 0.5);
+}
+
+.hero-school {
+  margin: 0 0 4px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.96);
+  text-shadow: 0 1px 8px rgba(7, 34, 74, 0.45);
 }
 
 .hero-subtitle {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 400;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.92);
-  text-shadow: 0 1px 8px rgba(7, 32, 66, 0.55);
+  line-height: 1.58;
+  color: rgba(226, 238, 255, 0.84);
+  text-shadow: 0 1px 8px rgba(7, 34, 74, 0.45);
+  text-wrap: balance;
 }
 
 .hero-banner-actions {
@@ -512,32 +544,48 @@ a {
 .data-status-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 13px;
+  gap: 8px;
+  padding: 7px 14px;
   border-radius: var(--radius-pill);
   font-size: 12px;
-  font-weight: 700;
-  background: rgba(255, 255, 255, 0.92);
-  color: var(--color-navy);
-  box-shadow: 0 4px 12px rgba(7, 32, 66, 0.22);
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #f0f7ff;
+  box-shadow: 0 4px 14px rgba(7, 34, 74, 0.22);
 }
 
 .data-status-pill.is-ready {
-  background: var(--color-emerald-soft);
-  color: var(--color-emerald);
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(110, 231, 183, 0.45);
+  color: #d1fae5;
 }
 
 .data-status-pill.is-error {
-  background: var(--color-crimson-soft);
-  color: var(--color-crimson);
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(252, 165, 165, 0.45);
+  color: #fee2e2;
 }
 
 .status-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background-color: currentColor;
+  background-color: #7dd3fc;
+  box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.24);
   flex-shrink: 0;
+}
+
+.data-status-pill.is-ready .status-dot {
+  background-color: #4ade80;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.26);
+}
+
+.data-status-pill.is-error .status-dot {
+  background-color: #f87171;
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.26);
 }
 
 /* 4 thẻ KPI Bento */
@@ -1352,6 +1400,14 @@ a {
     padding: 18px 18px 34px;
   }
 
+  .hero-banner-content {
+    padding: 32px 28px;
+  }
+
+  .hero-banner-text {
+    max-width: 390px;
+  }
+
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1364,7 +1420,8 @@ a {
   }
 
   .hero-banner {
-    min-height: 360px;
+    min-height: 390px;
+    align-items: flex-end;
     border-radius: var(--radius-lg);
   }
 
@@ -1377,35 +1434,48 @@ a {
     height: auto;
     object-fit: cover;
     object-position: center top;
-    mask-image: linear-gradient(180deg, #000000 0%, #000000 62%, rgba(0, 0, 0, 0.25) 88%, transparent 100%);
-    -webkit-mask-image: linear-gradient(180deg, #000000 0%, #000000 62%, rgba(0, 0, 0, 0.25) 88%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000000 0%, #000000 58%, rgba(0, 0, 0, 0.25) 86%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, #000000 0%, #000000 58%, rgba(0, 0, 0, 0.25) 86%, transparent 100%);
   }
 
   .hero-banner-scrim {
     background: linear-gradient(
       180deg,
-      rgba(10, 46, 92, 0.04) 0%,
-      rgba(10, 46, 92, 0.16) 46%,
-      rgba(7, 32, 66, 0.88) 70%,
-      rgba(7, 32, 66, 0.97) 100%
+      rgba(7, 34, 74, 0.04) 0%,
+      rgba(7, 34, 74, 0.14) 42%,
+      rgba(7, 34, 74, 0.88) 68%,
+      rgba(7, 34, 74, 0.98) 100%
     );
   }
 
   .hero-banner-content {
-    padding: 210px 16px 18px;
-    gap: 10px;
+    padding: 214px 18px 20px;
+    gap: 12px;
+  }
+
+  .hero-banner-text {
+    max-width: 100%;
   }
 
   .hero-pill {
     font-size: 9.5px;
-    padding: 4px 10px;
-    margin-bottom: 8px;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+
+  .hero-pill-bar {
+    width: 14px;
+    height: 2.5px;
   }
 
   .hero-title {
-    font-size: 21px;
-    margin-bottom: 6px;
+    font-size: 23px;
+    margin-bottom: 8px;
+  }
+
+  .hero-school {
+    font-size: 13.5px;
   }
 
   .hero-subtitle {

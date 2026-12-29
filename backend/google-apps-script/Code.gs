@@ -8,7 +8,7 @@
  *   - CACHE_TTL_SEC  : Thời gian lưu đệm (giây), mặc định 600 (10 phút)
  */
 
-var DEFAULT_ROOT_FOLDER_ID = ""; // Chỉ dùng nếu chưa đặt Script Property ROOT_FOLDER_ID
+var DEFAULT_ROOT_FOLDER_ID = "1SpNy5hUcRHzZToRAjgA6qWBXmK9212lJ"; // ID thư mục gốc Google Drive Minh chứng TĐG
 var CACHE_PREFIX = "PTDTNT_MC_V1_";
 var CACHE_META_KEY = CACHE_PREFIX + "META";
 var CACHE_REFRESH_COOLDOWN_KEY = CACHE_PREFIX + "REFRESH_COOLDOWN";
